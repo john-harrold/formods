@@ -188,6 +188,21 @@ test_that("FM -- FM_tc try/catch", {
   expect_true(res_null[["isgood"]])
   expect_true("a" %in% names(res_null[["capture"]]))
   expect_true("b" %in% names(res_null[["capture"]]))
+
+  # Plain error message preserved
+  res_plain = FM_tc("stop('plain message')", list(), character())
+  expect_false(res_plain[["isgood"]])
+  expect_true("message: plain message" %in% res_plain[["msgs"]])
+
+  # Chained/parent error includes both outer and underlying root cause
+  fail_fn = function(){
+    rlang::abort("outer context", parent = simpleError("actionable root cause"))
+  }
+  res_chained = FM_tc("fail_fn()", list(fail_fn = fail_fn), character())
+  expect_false(res_chained[["isgood"]])
+  chained_text = paste(res_chained[["msgs"]], collapse = "\n")
+  expect_true(grepl("outer context", chained_text, fixed = TRUE))
+  expect_true(grepl("actionable root cause", chained_text, fixed = TRUE))
 })
 
 test_that("FM -- is_shiny utility", {
