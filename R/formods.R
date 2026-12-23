@@ -1023,8 +1023,9 @@ FM_tc = function(cmd, tc_env, capture){
 
   # If there was an error we want to capture any messages from that here
   if(!tcres$isgood){
-    if(!is.null(tcres[["error"]][["message"]])){
-      msgs = c(msgs, paste0("message: ", tcres[["error"]][["message"]])) }
+    err_msg = conditionMessage(tcres[["error"]])
+    if(length(err_msg) > 0){
+      msgs = c(msgs, paste0("message: ", paste(err_msg, collapse = "\n"))) }
     if(!is.null(tcres[["error"]][["call"]])){
       msgs = c(msgs, paste0("call:    ", tcres[["error"]][["call"]])) }
   }
